@@ -5576,20 +5576,41 @@
           ],
           "content": {
             "centerLocation": "ModelOrigin",
-            "crossfadeDuration": 0,
+            "crossfadeDuration": 0.12,
             "depth": 60,
             "height": 30,
             "isCastingShadow": true,
             "isReceivingShadow": true,
             "keepAspectRatio": true,
             "materialType": "StandardWithoutMetalness",
-            "modelResourceName": "assets\\StartingCapsule.glb",
+            "modelResourceName": "Female Casual.glb",
             "originLocation": "ModelOrigin",
             "rotationX": 90,
             "rotationY": 0,
-            "rotationZ": 0,
+            "rotationZ": 90,
             "width": 30,
-            "animations": []
+            "animations": [
+              {
+                "loop": true,
+                "name": "Idle",
+                "source": "Female_Idle"
+              },
+              {
+                "loop": true,
+                "name": "Walk",
+                "source": "Female_Walk"
+              },
+              {
+                "loop": true,
+                "name": "Run",
+                "source": "Female_Run"
+              },
+              {
+                "loop": false,
+                "name": "Jump",
+                "source": "Female_Jump"
+              }
+            ]
           }
         },
         {
@@ -21651,6 +21672,228 @@
                         }
                       ]
                     }
+                  ]
+                }
+              ]
+            }
+          ],
+          "parameters": []
+        },
+        {
+          "colorB": 138,
+          "colorG": 144,
+          "colorR": 105,
+          "creationTime": 0,
+          "folded": false,
+          "name": "LU - First animated player - Female Casual (safe to disable)",
+          "source": "",
+          "type": "BuiltinCommonInstructions::Group",
+          "events": [
+            {
+              "type": "BuiltinCommonInstructions::Comment",
+              "color": {
+                "b": 205,
+                "g": 225,
+                "r": 255,
+                "textB": 0,
+                "textG": 0,
+                "textR": 0
+              },
+              "comment": "First playable animation test. Uses the existing Player physics/camera/controls. Sets a new animation ONLY when changing state, so Walk never restarts every frame. Disable this group to turn off animation switching. Git backup: backup/fresh-before-animated-player."
+            },
+            {
+              "type": "BuiltinCommonInstructions::Standard",
+              "conditions": [
+                {
+                  "type": {
+                    "value": "Physics3D::PhysicsCharacter3D::IsOnFloor"
+                  },
+                  "parameters": [
+                    "Player",
+                    "PhysicsCharacter3D"
+                  ]
+                },
+                {
+                  "type": {
+                    "value": "BuiltinCommonInstructions::CompareNumbers"
+                  },
+                  "parameters": [
+                    "abs(Player.PhysicsCharacter3D::CurrentForwardSpeed()) + abs(Player.PhysicsCharacter3D::CurrentSidewaysSpeed())",
+                    "<=",
+                    "12"
+                  ]
+                },
+                {
+                  "type": {
+                    "value": "AnimatableCapability::AnimatableBehavior::Name",
+                    "inverted": true
+                  },
+                  "parameters": [
+                    "Player",
+                    "Animation",
+                    "=",
+                    "\"Idle\""
+                  ]
+                }
+              ],
+              "actions": [
+                {
+                  "type": {
+                    "value": "AnimatableCapability::AnimatableBehavior::SetName"
+                  },
+                  "parameters": [
+                    "Player",
+                    "Animation",
+                    "=",
+                    "\"Idle\""
+                  ]
+                }
+              ]
+            },
+            {
+              "type": "BuiltinCommonInstructions::Standard",
+              "conditions": [
+                {
+                  "type": {
+                    "value": "Physics3D::PhysicsCharacter3D::IsOnFloor"
+                  },
+                  "parameters": [
+                    "Player",
+                    "PhysicsCharacter3D"
+                  ]
+                },
+                {
+                  "type": {
+                    "value": "BuiltinCommonInstructions::CompareNumbers"
+                  },
+                  "parameters": [
+                    "abs(Player.PhysicsCharacter3D::CurrentForwardSpeed()) + abs(Player.PhysicsCharacter3D::CurrentSidewaysSpeed())",
+                    ">",
+                    "12"
+                  ]
+                },
+                {
+                  "type": {
+                    "value": "BuiltinCommonInstructions::CompareNumbers"
+                  },
+                  "parameters": [
+                    "abs(Player.PhysicsCharacter3D::CurrentForwardSpeed()) + abs(Player.PhysicsCharacter3D::CurrentSidewaysSpeed())",
+                    "<=",
+                    "230"
+                  ]
+                },
+                {
+                  "type": {
+                    "value": "AnimatableCapability::AnimatableBehavior::Name",
+                    "inverted": true
+                  },
+                  "parameters": [
+                    "Player",
+                    "Animation",
+                    "=",
+                    "\"Walk\""
+                  ]
+                }
+              ],
+              "actions": [
+                {
+                  "type": {
+                    "value": "AnimatableCapability::AnimatableBehavior::SetName"
+                  },
+                  "parameters": [
+                    "Player",
+                    "Animation",
+                    "=",
+                    "\"Walk\""
+                  ]
+                }
+              ]
+            },
+            {
+              "type": "BuiltinCommonInstructions::Standard",
+              "conditions": [
+                {
+                  "type": {
+                    "value": "Physics3D::PhysicsCharacter3D::IsOnFloor"
+                  },
+                  "parameters": [
+                    "Player",
+                    "PhysicsCharacter3D"
+                  ]
+                },
+                {
+                  "type": {
+                    "value": "BuiltinCommonInstructions::CompareNumbers"
+                  },
+                  "parameters": [
+                    "abs(Player.PhysicsCharacter3D::CurrentForwardSpeed()) + abs(Player.PhysicsCharacter3D::CurrentSidewaysSpeed())",
+                    ">",
+                    "230"
+                  ]
+                },
+                {
+                  "type": {
+                    "value": "AnimatableCapability::AnimatableBehavior::Name",
+                    "inverted": true
+                  },
+                  "parameters": [
+                    "Player",
+                    "Animation",
+                    "=",
+                    "\"Run\""
+                  ]
+                }
+              ],
+              "actions": [
+                {
+                  "type": {
+                    "value": "AnimatableCapability::AnimatableBehavior::SetName"
+                  },
+                  "parameters": [
+                    "Player",
+                    "Animation",
+                    "=",
+                    "\"Run\""
+                  ]
+                }
+              ]
+            },
+            {
+              "type": "BuiltinCommonInstructions::Standard",
+              "conditions": [
+                {
+                  "type": {
+                    "value": "Physics3D::PhysicsCharacter3D::IsOnFloor",
+                    "inverted": true
+                  },
+                  "parameters": [
+                    "Player",
+                    "PhysicsCharacter3D"
+                  ]
+                },
+                {
+                  "type": {
+                    "value": "AnimatableCapability::AnimatableBehavior::Name",
+                    "inverted": true
+                  },
+                  "parameters": [
+                    "Player",
+                    "Animation",
+                    "=",
+                    "\"Jump\""
+                  ]
+                }
+              ],
+              "actions": [
+                {
+                  "type": {
+                    "value": "AnimatableCapability::AnimatableBehavior::SetName"
+                  },
+                  "parameters": [
+                    "Player",
+                    "Animation",
+                    "=",
+                    "\"Jump\""
                   ]
                 }
               ]
