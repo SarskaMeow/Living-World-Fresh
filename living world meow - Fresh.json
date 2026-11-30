@@ -42434,7 +42434,7 @@
                 "  {name:\"Male_Shirt\", axis:\"x\", range:130, speed:0.82, shift:3.04},",
                 "];",
                 "if (!gdjs.__luPatrolStates) gdjs.__luPatrolStates = new WeakMap();",
-                "const dt = runtimeScene.getElapsedTimeInSeconds();",
+                "const dt = runtimeScene.getElapsedTime() / 1000; // GDevelop elapsed time is in milliseconds",
                 "for (const plan of plans) {",
                 "  for (const npc of runtimeScene.getObjects(plan.name)) {",
                 "    let state = gdjs.__luPatrolStates.get(npc);",
