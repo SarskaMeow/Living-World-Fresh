@@ -51,19 +51,49 @@ if errorlevel 1 (
   goto fail
 )
 
+rem GDevelop may touch the project JSON even during routine editing.
+rem A dirty working tree must NEVER be force-reset or silently overwritten.
+rem Offer an explicit, recoverable Git stash, then perform the normal fast-forward update.
 set "STATUS_FILE=%TEMP%\LivingUniverseGit_%RANDOM%_%RANDOM%.tmp"
 "%GIT%" -C "%GAME_DIR%" status --porcelain > "%STATUS_FILE%"
 if errorlevel 1 (
   del /q "%STATUS_FILE%" >nul 2>&1
+  echo Could not read local Git changes.
   goto fail
 )
-for %%F in ("%STATUS_FILE%") do if %%~zF GTR 0 (
-  del /q "%STATUS_FILE%" >nul 2>&1
-  echo Local files have unsynced changes. No update applied.
-  echo Save/commit your changes before updating; ask for help if unsure.
-  goto fail
-)
+
+set "HAVE_CHANGES=0"
+for %%F in ("%STATUS_FILE%") do if %%~zF GTR 0 set "HAVE_CHANGES=1"
 del /q "%STATUS_FILE%" >nul 2>&1
+
+if "%HAVE_CHANGES%"=="1" (
+  echo.
+  echo GDevelop has made local changes since the last update.
+  echo We can SAVE them inside Git as a recoverable backup.
+  echo Then the new GitHub version can be downloaded safely.
+  echo This does NOT delete your changes: they remain in Git's stash.
+  echo NOTE: saved local edits are not automatically merged into the updated game.
+  echo.
+  choice /C YN /N /M "Back up local changes and update? [Y/N]: "
+  if errorlevel 2 (
+    echo No changes were made.
+    goto done
+  )
+  echo.
+  echo Saving local changes as a backup...
+  "%GIT%" -C "%GAME_DIR%" stash push --include-untracked -m "Living Universe automatic pre-update backup"
+  if errorlevel 1 (
+    echo Could not back up local changes. The update has been cancelled.
+    goto fail
+  )
+  "%GIT%" -C "%GAME_DIR%" diff --quiet
+  if errorlevel 1 (
+    echo Tracked local changes remain after backup. Stopping safely.
+    goto fail
+  )
+  echo Backup saved. You can recover it later with Git stash.
+  echo.
+)
 
 echo.
 echo Checking GitHub for changes...
