@@ -1,0 +1,43 @@
+name: Restore missing GDevelop game assets
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - ".github/workflows/restore-missing-assets.yml"
+
+permissions:
+  contents: write
+
+concurrency:
+  group: living-universe-asset-restore
+  cancel-in-progress: false
+
+jobs:
+  restore:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - name: Check out the current game repository
+        uses: actions/checkout@v4
+        with:
+          persist-credentials: true
+
+      - name: Download and validate only missing assets
+        run: python3 tools/restore_missing_assets.py
+
+      - name: Commit recovered models and textures
+        shell: bash
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -- assets
+          if git diff --cached --quiet; then
+            echo "No newly restored assets to commit."
+          else
+            git commit -m "Restore missing GDevelop 3D assets from official sources"
+            git push origin HEAD:main
+          fi
+
+      - name: Verify all 422 referenced resources exist
+        run: python3 tools/restore_missing_assets.py --check-only
